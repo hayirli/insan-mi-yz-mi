@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gönüllü ol · İnsan mı, yapay zekâ mı?</title>
+<style>
+:root{--mor:#5b3fb0;--zemin:#f6f4f0;--gri:#77737e}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--zemin);color:#1f1d24;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:28px 20px 60px}
+h1{font-size:26px;margin:8px 0 10px}p{line-height:1.5}
+.alt{color:var(--gri);font-size:15px}
+.kart{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 10px rgba(30,20,60,.06);margin:14px 0}
+.onam{font-size:14px;color:#4a4652}
+.onam label{display:flex;gap:10px;margin-top:10px;font-weight:600;color:#1f1d24}
+.onam input{width:20px;height:20px;accent-color:var(--mor);flex:none}
+.soru{font-weight:700;margin:0 0 6px}
+textarea{width:100%;border:1px solid #ddd;border-radius:12px;padding:10px;font:inherit;font-size:16px;min-height:56px}
+button{width:100%;font:inherit;font-size:17px;font-weight:600;border:0;border-radius:14px;padding:15px;background:var(--mor);color:#fff;cursor:pointer}
+button:disabled{opacity:.35}
+.durum{text-align:center;color:var(--gri);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gönüllü ol 🙌</h1>
+  <p class="alt">"İnsan mı, yapay zekâ mı?" oyununda gerçek insan cevaplarına ihtiyacımız var. Aşağıdaki kısa soruları, arkadaşına mesaj yazar gibi kendi üslubunla cevapla.</p>
+  <div class="kart">
+    <p style="margin:0">✍️ <b>Doğal yaz:</b> kısaltma, emoji, argo, yazım hatası serbest. Düşünmeden, aklına ilk geleni yaz.<br>
+    🙈 <b>Kimliğini verme:</b> adını, adresini, telefonunu ya da seni tanıtacak bir bilgiyi yazma.<br>
+    ⏱️ En az 10 soruyu cevaplaman yeterli.</p>
+  </div>
+  <div class="kart onam">
+    Cevapların anonim olarak saklanır, oyunda "insan cevabı" olarak gösterilir ve Lila adlı yapay zekâ karakterini geliştirmek için kullanılır.
+    Adın, e-postan ya da IP adresin kaydedilmez.
+    <label><input type="checkbox" id="onam"> 18 yaşından büyüğüm ve cevaplarımın bu şekilde kullanılmasını kabul ediyorum.</label>
+  </div>
+  <div id="sorular"></div>
+  <button id="gonder" disabled>Gönder</button>
+  <p class="durum" id="durum"></p>
+</main>
+<script>
+const kutu = document.getElementById("sorular"), gonder = document.getElementById("gonder"), durum = document.getElementById("durum");
+fetch("/api/sorular").then(r => r.json()).then(liste => liste.forEach(s => {
+  const d = document.createElement("div"); d.className = "kart";
+  d.innerHTML = '<p class="soru"></p><textarea maxlength="300" placeholder="Cevabın…"></textarea>';
+  d.querySelector(".soru").textContent = s.metin; d.querySelector("textarea").dataset.id = s.id;
+  kutu.appendChild(d);
+}));
+const kontrol = () => {
+  const dolu = [...document.querySelectorAll("textarea")].filter(t => t.value.trim()).length;
+  gonder.disabled = !(document.getElementById("onam").checked && dolu >= 10);
+  durum.textContent = dolu < 10 ? (10 - dolu) + " cevap daha" : "";
+};
+document.addEventListener("input", kontrol); document.addEventListener("change", kontrol);
+gonder.onclick = async () => {
+  gonder.disabled = true;
+  const cevaplar = {};
+  document.querySelectorAll("textarea").forEach(t => { if (t.value.trim()) cevaplar[t.dataset.id] = t.value.trim(); });
+  try {
+    const r = await fetch("/api/gonullu", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({onam:true, cevaplar})});
+    if (!r.ok) throw 0;
+    document.querySelector("main").innerHTML = '<h1>Çok teşekkürler 💜</h1><p class="alt">Cevapların kaydedildi. Oyun açılınca sen de oynayıp kendi cevaplarını bulmaya çalışabilirsin 😄</p><p><a href="/">Oyuna git</a></p>';
+  } catch (e) { durum.textContent = "Bir sorun oldu, tekrar dene."; gonder.disabled = false; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İnsan mı, yapay zekâ mı?</title>
+<meta name="description" content="10 kısa cevap. Hangisini bir insan yazdı, hangisini yapay zekâ? Sen kaç bilirsin?">
+<meta property="og:title" content="İnsan mı, yapay zekâ mı?">
+<meta property="og:description" content="10 kısa cevap. Hangisini bir insan yazdı, hangisini yapay zekâ? Sen kaç bilirsin?">
+<style>
+:root{--mor:#5b3fb0;--mor2:#ece6fb;--yesil:#2e8b57;--kirmizi:#c0392b;--zemin:#f6f4f0;--yazi:#1f1d24;--gri:#77737e}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--zemin);color:var(--yazi);
+  min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:28px 20px 40px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 10px;letter-spacing:-.3px}
+h2{font-size:20px;margin:0 0 12px}
+p{line-height:1.5;margin:0 0 12px}
+.alt{color:var(--gri);font-size:15px}
+.kart{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(30,20,60,.06);margin:16px 0}
+.onam{font-size:13.5px;color:#4a4652;line-height:1.5}
+.onam label{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:600;color:var(--yazi);cursor:pointer}
+.onam input{width:20px;height:20px;margin-top:1px;accent-color:var(--mor);flex:none}
+button{font:inherit;border:0;border-radius:14px;cursor:pointer;transition:transform .08s,opacity .2s}
+button:active{transform:scale(.97)}
+.ana{width:100%;background:var(--mor);color:#fff;font-size:17px;font-weight:600;padding:15px}
+.ana:disabled{opacity:.35;cursor:default}
+.ince{width:100%;background:transparent;color:var(--mor);font-weight:600;padding:12px;font-size:15px}
+.ust{display:flex;justify-content:space-between;align-items:center;color:var(--gri);font-size:14px;font-weight:600}
+.cubuk{height:6px;background:#e4e0ea;border-radius:3px;margin:8px 0 22px;overflow:hidden}
+.cubuk i{display:block;height:100%;background:var(--mor);transition:width .3s}
+.etiket{font-size:12px;font-weight:700;color:var(--gri);text-transform:uppercase;letter-spacing:.6px;margin:0 0 6px 4px}
+.balon{padding:12px 15px;border-radius:18px;font-size:17px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+.soru{background:#e9e6ee;border-bottom-left-radius:6px;display:inline-block;max-width:90%}
+.cevap{background:#fff;border:2px solid var(--mor2);border-bottom-right-radius:6px;margin:18px 0 0 auto;max-width:92%;
+  box-shadow:0 2px 10px rgba(30,20,60,.06)}
+.cevapkutu{display:flex;flex-direction:column;align-items:flex-end}
+.secim{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+.secim button{padding:18px 10px;font-size:17px;font-weight:700;background:#fff;color:var(--yazi);
+  box-shadow:0 2px 10px rgba(30,20,60,.08);border:2px solid transparent}
+.secim button span{display:block;font-size:30px;margin-bottom:4px}
+.secim button:hover{border-color:var(--mor2)}
+.sonucbant{margin-top:18px;padding:14px 16px;border-radius:14px;font-weight:600;display:none}
+.sonucbant.d{background:#e5f4e4;color:#1f6b40;display:block}
+.sonucbant.y{background:#fbebeb;color:#9b2c22;display:block}
+.buyuk{font-size:64px;font-weight:800;color:var(--mor);line-height:1;margin:6px 0}
+.kiyas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.kiyas div{background:var(--zemin);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--gri)}
+.kiyas b{display:block;font-size:20px;color:var(--yazi)}
+.secenek{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.secenek label{background:var(--zemin);border-radius:20px;padding:8px 13px;font-size:14px;cursor:pointer;user-select:none}
+.secenek input{display:none}
+.secenek input:checked+span{color:var(--mor);font-weight:700}
+.secenek label:has(input:checked){background:var(--mor2)}
+textarea{width:100%;border:1px solid #ddd;border-radius:12px;padding:10px;font:inherit;font-size:15px;min-height:70px}
+.soru-baslik{font-weight:700;font-size:15px;margin:4px 0 2px}
+.gizli{display:none !important}
+.lila{background:linear-gradient(135deg,#5b3fb0,#8a63d2);color:#fff;border-radius:18px;padding:20px;margin:16px 0}
+.lila p{color:#efe9ff}.lila a{display:block;text-align:center;background:#fff;color:var(--mor);text-decoration:none;
+  font-weight:700;padding:13px;border-radius:12px;margin-top:12px}
+.not{font-size:12.5px;color:var(--gri);text-align:center;margin-top:18px}
+#yazkart{margin-top:14px}
+#yazkart textarea{min-height:60px}
+.ikili{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}
+.ikili .ince{background:#ece9f1;color:#4a4652;border-radius:14px}
+.lila button{width:100%;background:#fff;color:var(--mor);font-weight:700;padding:13px;border-radius:12px;margin-top:12px;font-size:16px}
+#sohbet{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(30,20,60,.06);margin:16px 0}
+#mesajlar{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;padding:2px}
+.m{padding:9px 13px;border-radius:16px;max-width:82%;font-size:16px;line-height:1.35;white-space:pre-wrap;word-wrap:break-word;
+  animation:gel .2s ease-out}
+.m.l{background:#efeaf9;align-self:flex-start;border-bottom-left-radius:5px}
+.m.k{background:var(--mor);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+@keyframes gel{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#yaziyor{font-size:13px;color:var(--gri);margin:8px 2px 0}
+#yaziyor i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b9add6;margin-right:3px;animation:zip 1s infinite}
+#yaziyor i:nth-child(2){animation-delay:.15s}#yaziyor i:nth-child(3){animation-delay:.3s}
+@keyframes zip{0%,100%{opacity:.3}50%{opacity:1}}
+#sohbetform{display:flex;gap:8px;margin-top:12px}
+#sohbetform input{flex:1;border:1px solid #ddd;border-radius:22px;padding:11px 15px;font:inherit;font-size:16px;min-width:0}
+#sohbetform button{background:var(--mor);color:#fff;border-radius:50%;width:46px;height:46px;font-size:18px;flex:none}
+.tg{display:block;text-align:center;background:#2aabee;color:#fff;text-decoration:none;font-weight:700;padding:14px;
+  border-radius:14px;margin-top:12px;font-size:16px}
+.kucuk{font-size:13px;color:var(--gri);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+
+<section id="giris">
+  <p class="alt" style="margin-top:12px">🧠 Kısa bir oyun · 2 dakika</p>
+  <h1>İnsan mı,<br>yapay zekâ mı?</h1>
+  <p class="alt">Sana 10 kısa cevap göstereceğiz. Bazılarını gerçek insanlar yazdı, bazılarını bir yapay zekâ. Hangisi hangisi, bakalım ayırt edebilecek misin?</p>
+  <div class="kart onam">
+    Oyundaki yapay zekâ cevapları <b>Lila</b> adlı bir yapay zekâ karakterinden gelir.
+    Tahminlerin, yazdıkların ve Lila ile sohbetin <b>anonim</b> olarak saklanır ve Lila'yı geliştirmek için kullanılır.
+    Yazdığın cevaplar oyunda başka oyunculara da gösterilebilir. Adın, e-postan ya da IP adresin kaydedilmez;
+    sen de isim, telefon, adres gibi kişisel bilgi yazma. İstediğin an bırakabilirsin.
+    <label><input type="checkbox" id="onam"> 18 yaşından büyüğüm ve kabul ediyorum.</label>
+  </div>
+  <button class="ana" id="basla" disabled>Başla</button>
+  <p class="not" id="girisnot"></p>
+</section>
+
+<section id="oyun" class="gizli">
+  <div class="ust"><span id="tursay">1 / 10</span><span id="puan">0 doğru</span></div>
+  <div class="cubuk"><i id="ilerleme" style="width:0"></i></div>
+  <div class="etiket">Soru</div>
+  <div class="balon soru" id="soru"></div>
+  <div class="cevapkutu"><div class="balon cevap" id="cevap"></div></div>
+  <p class="alt" style="text-align:center;margin-top:22px" id="ipucu">Bu cevabı kim yazdı?</p>
+  <div class="secim" id="secim">
+    <button data-t="insan"><span>🧑</span>İnsan</button>
+    <button data-t="yz"><span>🤖</span>Yapay zekâ</button>
+  </div>
+  <div class="sonucbant" id="bant"></div>
+  <div class="kart gizli" id="yazkart">
+    <div class="soru-baslik">Neyden anladın?</div>
+    <div class="secenek" data-ad="neden" data-coklu="1"></div>
+    <div class="soru-baslik">Sence gerçek bir insan ne yazardı?</div>
+    <textarea id="yazkutu" maxlength="300" placeholder="Arkadaşına yazar gibi…"></textarea>
+    <p class="alt" style="font-size:13px;margin:6px 0 0">Yazdığın cevap oyunda başka oyunculara da gösterilebilir 👀</p>
+    <div class="ikili"><button class="ince" id="yazgec">Geç</button><button class="ana" id="yazgonder">Gönder</button></div>
+  </div>
+  <button class="ana gizli" id="devam" style="margin-top:14px">Devam</button>
+</section>
+
+<section id="sonuc" class="gizli">
+  <p class="alt" style="margin-top:12px">Sonucun</p>
+  <div class="buyuk" id="skor">0/10</div>
+  <h2 id="yorum"></h2>
+  <div class="kiyas">
+    <div><b id="ort">—</b>oyuncuların ortalaması</div>
+    <div><b id="kandi">—</b>yapay zekâ cevaplarının insan sanılma oranı</div>
+  </div>
+  <button class="ana" id="paylas">Sonucumu paylaş</button>
+  <div class="kart" style="margin-top:18px">
+    <h2>30 saniyelik bir anket?</h2>
+    <p class="alt">İsteğe bağlı. Araştırmaya çok yardımı olur.</p>
+    <div class="soru-baslik">Yaşın</div>
+    <div class="secenek" data-ad="yas"></div>
+    <div class="soru-baslik">Cinsiyetin</div>
+    <div class="secenek" data-ad="cinsiyet"></div>
+    <div class="soru-baslik">Yapay zekâ sohbet araçlarını ne sıklıkla kullanırsın?</div>
+    <div class="secenek" data-ad="yz_siklik"></div>
+    <div class="soru-baslik">Neye bakarak karar verdin? <span class="alt">(birden fazla)</span></div>
+    <div class="secenek" data-ad="ipucu" data-coklu="1"></div>
+    <div class="soru-baslik">Eklemek istediğin bir şey?</div>
+    <textarea id="yorumkutu" maxlength="600" placeholder="Seni en çok ne şaşırttı?"></textarea>
+    <button class="ana" id="anketgonder" style="margin-top:12px">Gönder</button>
+  </div>
+  <button class="ince" id="atla">Anketi atla</button>
+</section>
+
+<section id="son" class="gizli">
+  <h1 style="margin-top:18px">Teşekkürler 💜</h1>
+  <p class="alt">Katıldığın için sağ ol. Yazdıkların Lila'yı daha doğal yapmamıza yardım edecek.</p>
+  <div class="lila">
+    <h2 style="color:#fff">Yapay zekâ kimdi?</h2>
+    <p>Gördüğün yapay zekâ cevaplarının hepsi <b>Lila</b>'dan geldi: Kadıköy'de yaşayan, çizim yapan bir yapay zekâ karakteri. Seni tanıdıkça hatırlıyor, sohbet ediyor.</p>
+    <button id="sohbetac" class="gizli">Lila'ya yaz 💬</button>
+    <a id="lilalink" class="gizli" href="#" target="_blank" rel="noopener">Telegram'da Lila ile konuş</a>
+  </div>
+  <div id="sohbet" class="gizli">
+    <div id="mesajlar"></div>
+    <div id="yaziyor" class="gizli"><i></i><i></i><i></i> Lila yazıyor</div>
+    <div id="tgkutu" class="gizli"><a id="tglink" class="tg" href="#" target="_blank" rel="noopener">Telegram'da devam et ✈️</a>
+      <p class="kucuk">Lila orada da seni hatırlayacak.</p></div>
+    <div id="gecnot" class="kucuk gizli">Lila biraz geç kaldı 🙈 <a id="geclink" href="#" target="_blank" rel="noopener">Telegram'dan da yazabilirsin</a></div>
+    <form id="sohbetform" autocomplete="off"><input id="sohbetkutu" placeholder="Bir şey yaz…" maxlength="400"><button aria-label="Gönder">➤</button></form>
+  </div>
+  <button class="ince" id="tekrar">Tekrar oyna</button>
+</section>
+
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const goster = id => { ["giris","oyun","sonuc","son"].forEach(x => $("#"+x).classList.toggle("gizli", x !== id)); window.scrollTo(0,0); };
+let oturum = null, turlar = [], i = 0, dogru = 0, t0 = 0, istat = null, yazGosterilen = 0, yazGecilen = 0;
+
+async function api(yol, veri) {
+  const r = await fetch(yol, veri === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(veri)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.hata || "Bir sorun oldu");
+  return j;
+}
+api("/api/istatistik").then(j => { istat = j; if (j.lila_link) { $("#lilalink").href = j.lila_link; $("#geclink").href = j.lila_link; } }).catch(()=>{});
+
+$("#onam").addEventListener("change", e => $("#basla").disabled = !e.target.checked);
+$("#basla").onclick = async () => {
+  $("#basla").disabled = true;
+  try {
+    const j = await api("/api/basla", {onam:true});
+    oturum = j.oturum; turlar = j.turlar; i = 0; dogru = 0; yazGosterilen = 0; yazGecilen = 0; sohbetSifirla();
+    goster("oyun"); tur();
+  } catch (e) { $("#girisnot").textContent = e.message; $("#basla").disabled = false; }
+};
+
+function tur() {
+  const t = turlar[i];
+  $("#tursay").textContent = (i+1) + " / " + turlar.length;
+  $("#puan").textContent = dogru + " doğru";
+  $("#ilerleme").style.width = (i / turlar.length * 100) + "%";
+  $("#soru").textContent = t.soru;
+  $("#cevap").textContent = t.cevap;
+  $("#bant").className = "sonucbant"; $("#bant").textContent = "";
+  $("#devam").classList.add("gizli");
+  $("#yazkart").classList.add("gizli");
+  document.querySelectorAll("#secim button").forEach(b => { b.disabled = false; b.style.opacity = 1; });
+  t0 = performance.now();
+}
+
+document.querySelectorAll("#secim button").forEach(b => b.onclick = async () => {
+  const tahmin = b.dataset.t;
+  document.querySelectorAll("#secim button").forEach(x => { x.disabled = true; x.style.opacity = x === b ? 1 : .35; });
+  try {
+    const r = await api("/api/tahmin", {oturum, id: turlar[i].id, tahmin, sure_ms: Math.round(performance.now() - t0)});
+    if (r.dogru) dogru++;
+    const kim = r.kaynak === "insan" ? "bir insan yazdı 🧑" : "yapay zekâ yazdı 🤖";
+    $("#bant").className = "sonucbant " + (r.dogru ? "d" : "y");
+    $("#bant").textContent = (r.dogru ? "Doğru! " : "Yanıldın. ") + "Bunu " + kim + ".";
+    $("#puan").textContent = dogru + " doğru";
+    $("#devam").textContent = i + 1 < turlar.length ? "Devam" : "Sonucu gör";
+    if (r.kaynak === "lila" && r.dogru && yazGosterilen < 3 && yazGecilen < 2) {
+      yazGosterilen++;
+      document.querySelectorAll('input[name="neden"]').forEach(x => x.checked = false);
+      $("#yazkutu").value = "";
+      $("#yazgonder").textContent = i + 1 < turlar.length ? "Gönder" : "Gönder ve sonucu gör";
+      $("#yazkart").classList.remove("gizli");
+      setTimeout(() => $("#yazkart").scrollIntoView({behavior: "smooth", block: "nearest"}), 50);
+    } else {
+      $("#devam").classList.remove("gizli");
+    }
+  } catch (e) { $("#bant").className = "sonucbant y"; $("#bant").textContent = e.message; }
+});
+
+const ileri = () => { i++; window.scrollTo(0, 0); if (i < turlar.length) tur(); else sonuc(); };
+$("#devam").onclick = ileri;
+async function yazGonder(metin) {
+  const nedenler = secili("neden");
+  if (metin || nedenler.length) {
+    try { await api("/api/yaz", {oturum, id: turlar[i].id, metin, nedenler}); } catch (e) {}
+  }
+}
+$("#yazgonder").onclick = async () => {
+  const metin = $("#yazkutu").value.trim();
+  if (!metin) { $("#yazkutu").focus(); return; }
+  $("#yazgonder").disabled = true; await yazGonder(metin); $("#yazgonder").disabled = false; ileri();
+};
+$("#yazgec").onclick = async () => { yazGecilen++; await yazGonder(""); ileri(); };
+
+async function sonuc() {
+  goster("sonuc");
+  $("#skor").textContent = dogru + "/" + turlar.length;
+  const oran = dogru / turlar.length;
+  $("#yorum").textContent = oran >= .9 ? "Yapay zekâ dedektifisin 🕵️" : oran >= .7 ? "Gayet iyi, kolay kandırılmıyorsun 👀"
+    : oran >= .5 ? "Yarı yarıya: ayırmak sandığından zor, değil mi? 🤔" : "Yapay zekâ seni epey kandırdı 😅";
+  try { istat = await api("/api/istatistik"); } catch (e) {}
+  if (istat && istat.ortalama_skor !== null) $("#ort").textContent = String(istat.ortalama_skor).replace(".", ",") + "/10";
+  if (istat && istat.oyuncu) $("#kandi").textContent = "%" + istat.yz_insan_sanilma;
+}
+
+$("#paylas").onclick = async () => {
+  const metin = "İnsan mı, yapay zekâ mı? 10'da " + dogru + " bildim 🧠 Sen kaç bilirsin?";
+  const url = location.origin;
+  if (navigator.share) { try { await navigator.share({text: metin, url}); } catch (e) {} }
+  else { await navigator.clipboard.writeText(metin + " " + url); $("#paylas").textContent = "Kopyalandı ✓"; }
+};
+
+const SECENEK = {
+  yas: ["18–24","25–34","35–44","45–54","55+"],
+  cinsiyet: ["Kadın","Erkek","Belirtmek istemiyorum"],
+  yz_siklik: ["Hiç","Ayda birkaç kez","Haftada birkaç kez","Her gün"],
+  ipucu: ["Yazım hataları","Emoji","Argo, gündelik dil","Cevabın uzunluğu","Duygusallık","Fazla düzgün olması","İçgüdü"],
+  neden: ["Fazla düzgün","Fazla uzun","Fazla tatlı","Emoji","Kalıp cümle","İçgüdü"]
+};
+document.querySelectorAll(".secenek").forEach(k => {
+  const ad = k.dataset.ad, coklu = k.dataset.coklu;
+  SECENEK[ad].forEach(s => {
+    const l = document.createElement("label");
+    l.innerHTML = '<input type="' + (coklu ? "checkbox" : "radio") + '" name="' + ad + '"><span></span>';
+    l.querySelector("input").value = s; l.querySelector("span").textContent = s;
+    k.appendChild(l);
+  });
+});
+const secili = ad => [...document.querySelectorAll('input[name="'+ad+'"]:checked')].map(x => x.value);
+
+$("#anketgonder").onclick = async () => {
+  $("#anketgonder").disabled = true;
+  try {
+    await api("/api/anket", {oturum, yas: secili("yas")[0], cinsiyet: secili("cinsiyet")[0],
+      yz_siklik: secili("yz_siklik")[0], ipucu: secili("ipucu"), yorum: $("#yorumkutu").value});
+  } catch (e) {}
+  sonEkrani();
+};
+$("#atla").onclick = () => sonEkrani();
+$("#tekrar").onclick = () => { $("#onam").checked = true; $("#basla").disabled = false; goster("giris"); };
+
+// ---------------- Lila ile sohbet ----------------
+let sonId = 0, yoklama = null, gosterilen = new Set(), sohbetBitti = false, sonHareket = 0;
+function sohbetSifirla() {
+  clearTimeout(yoklama); sonId = 0; gosterilen = new Set(); sohbetBitti = false;
+  $("#mesajlar").innerHTML = ""; ["#sohbet","#tgkutu","#gecnot","#yaziyor","#lilalink","#sohbetac"].forEach(x => $(x).classList.add("gizli"));
+  $("#sohbetform").classList.remove("gizli");
+}
+function balon(metin, kim) {
+  metin.split("\n").map(x => x.trim()).filter(Boolean).forEach(p => {
+    const d = document.createElement("div"); d.className = "m " + kim; d.textContent = p; $("#mesajlar").appendChild(d);
+  });
+  $("#mesajlar").scrollTop = $("#mesajlar").scrollHeight;
+}
+async function sonEkrani() {
+  goster("son"); sonHareket = Date.now();
+  let j = null;
+  try { j = await api("/api/sohbet/basla", {oturum}); } catch (e) {}
+  if (!j || !j.lila_burada) { $("#lilalink").classList.remove("gizli"); return; }
+  $("#sohbetac").classList.remove("gizli");
+  $("#sohbet").classList.remove("gizli"); $("#yaziyor").classList.remove("gizli");
+  setTimeout(() => { $("#yaziyor").classList.add("gizli"); isle(j); yokla(); }, 1300);
+}
+$("#sohbetac").onclick = () => { $("#sohbet").scrollIntoView({behavior: "smooth"}); $("#sohbetkutu").focus(); };
+function isle(j) {
+  (j.mesajlar || []).forEach(m => {
+    sonId = Math.max(sonId, m.id);
+    if (gosterilen.has(m.id)) return;
+    gosterilen.add(m.id); balon(m.metin, m.rol === "user" ? "k" : "l");
+  });
+  $("#yaziyor").classList.toggle("gizli", !j.yaziyor);
+  $("#gecnot").classList.toggle("gizli", !(j.gecikti && !j.telegram));
+  if (j.telegram) {
+    $("#tglink").href = j.telegram; $("#tgkutu").classList.remove("gizli");
+  } else if (j.kapali) {
+    $("#tglink").href = j.link; $("#tgkutu").classList.remove("gizli");
+  }
+  if (j.kapali) { sohbetBitti = true; $("#sohbetform").classList.add("gizli"); $("#yaziyor").classList.add("gizli"); }
+  if (j.yaziyor || j.telegram) $("#mesajlar").scrollTop = $("#mesajlar").scrollHeight;
+}
+async function yokla() {
+  clearTimeout(yoklama);
+  if (sohbetBitti || Date.now() - sonHareket > 10 * 60 * 1000) return;   // 10 dk yazmadıysa bırak
+  try { isle(await api("/api/sohbet?oturum=" + oturum + "&son=" + sonId)); } catch (e) {}
+  if (!sohbetBitti) yoklama = setTimeout(yokla, 1500);
+}
+$("#sohbetform").onsubmit = async ev => {
+  ev.preventDefault();
+  const metin = $("#sohbetkutu").value.trim();
+  if (!metin || sohbetBitti) return;
+  $("#sohbetkutu").value = ""; sonHareket = Date.now();
+  balon(metin, "k");
+  try {
+    const r = await api("/api/sohbet", {oturum, metin});
+    if (r.id) gosterilen.add(r.id);
+    if (r.kapali) { sohbetBitti = true; isle({kapali: true, link: $("#lilalink").href}); return; }
+  } catch (e) {}
+  $("#yaziyor").classList.remove("gizli");
+  yokla();
+};
+</script>
+</body>
+</html>
