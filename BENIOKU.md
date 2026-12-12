@@ -2,13 +2,13 @@
 
 Telefonda Lila'nın profil kartı görünür. Kişi kartı sağa kaydırınca ya da 💜'ye basınca 18+ onayı çıkar, sonra sohbet açılır.
 
-Sitede normal sohbet edilir. Sohbet ısınınca Lila Telegram'dan devam etmeyi kendi ağzıyla önerir:
-- En erken 12. mesajda, kişi uzun uzun yazıyorsa ya da sohbet 8 dakikayı geçtiyse.
-- En geç 25. mesajda.
-- Öneriden sonra ekranın altında mavi "Telegram'da devam et" düğmesi çıkar. Sohbet 4 mesaj daha sürer, sonra sitede kapanır.
+Sitede normal sohbet edilir. Telegram'a geçiş şöyle olur:
+- Kişi **en az 20 mesaj** yazdıktan sonra, sohbet ısınmışsa Lila "bu arada telegram kullanıyo musun?" diye sorar. En geç 30. mesajda sorar.
+- Kişi "var" derse Lila "o zaman telegram'dan devam edelim" der. "Yok" derse "kursana, oradan konuşalım" der.
+- Bu cevaptan sonra ekranın altında mavi "Telegram'da devam et" düğmesi çıkar. Sohbet 4 mesaj daha sürer, sonra sitede kapanır.
 - Kişi Telegram'a geçince Lila sitedeki bütün sohbeti hatırlar.
 
-Bu sayıları değiştirmek istersen Mac'teki botta `WEB_TELEGRAM_EN_AZ` ve `WEB_TELEGRAM_EN_COK` satırlarını değiştirmen yeterli.
+Bu sayıları değiştirmek istersen Mac'teki botta `WEB_TELEGRAM_EN_AZ` (20) ve `WEB_TELEGRAM_EN_COK` (30) satırlarını değiştirmen yeterli.
 
 ## Siteyi güncelle (GitHub + Coolify)
 
@@ -31,7 +31,7 @@ Fotoğrafı `lila.jpg` adıyla `static` klasörüne koy, GitHub'a yükle ve Rede
 bash ~/Downloads/lila_web_kur.sh
 ```
 
-Senden Coolify'daki `YONETIM_ANAHTARI` değerini ister. Gerisini kendisi yapar: botu sürüm 10'a günceller (eski botu yedekler), siteye bağlar ve botu yeniden başlatır.
+Senden Coolify'daki `YONETIM_ANAHTARI` değerini ister. Gerisini kendisi yapar: botu sürüm 11'e günceller (eski botu yedekler), siteye bağlar ve botu yeniden başlatır. Mac siteye doğrudan IP adresiyle bağlanır, yani Mac'in DNS ayarlarına dokunmana gerek yok.
 
 - Mac açıkken kartta **"Şu an çevrimiçi"** yazar ve sohbet sitede başlar.
 - Mac kapalıysa kartta **"Şu an çevrimdışı"** yazar. Beğenen kişiye doğrudan Telegram linki gösterilir.

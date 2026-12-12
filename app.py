@@ -2,7 +2,7 @@
 """Lila web sohbeti.
 
 Telefonda Lila'nın profil kartı görünür. Kişi beğenince sohbet açılır.
-Sohbet ısınınca Lila kendisi "Telegram'dan devam edelim" der; Telegram'da sohbeti hatırlar.
+En az 20 mesajdan sonra Lila "Telegram kullanıyor musun?" diye sorar ve oraya çağırır; Telegram'da sohbeti hatırlar.
 
 Lila'nın cevapları Mac'teki bottan gelir: bot bu siteye kendisi bağlanır (/kopru),
 Mac'te port açmaya gerek yoktur. Mac kapalıysa site doğrudan Telegram linkini gösterir.
@@ -31,7 +31,7 @@ LILA_LINK = os.environ.get("LILA_LINK", "https://t.me/Lila_Subot?start=oyun")
 TG_BOT = LILA_LINK.split("?")[0]
 STATIK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
-SOHBET_SINIRI = 40          # sitede kişinin en fazla mesajı (Lila daha önce Telegram'ı önerir)
+SOHBET_SINIRI = 60          # sitede kişinin en fazla mesajı (Lila en geç 30. mesajda Telegram'ı sorar)
 DAVET_SONRASI = 4           # Lila Telegram'ı önerdikten sonra sitede en fazla bu kadar mesaj daha
 SOHBET_AYNI_ANDA = 20       # cevap bekleyen sohbet bu kadarsa yeni sohbet açılmaz
 KOPRU_CANLI_SN = 45         # Mac bu kadar saniyedir bağlanmadıysa "Lila burada değil"
