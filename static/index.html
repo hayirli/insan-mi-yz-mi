@@ -93,10 +93,10 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
 .noktalar i{width:7px;height:7px;border-radius:50%;background:#b3a6c9;animation:zip 1s infinite}
 .noktalar i:nth-child(2){animation-delay:.15s}.noktalar i:nth-child(3){animation-delay:.3s}
 @keyframes zip{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-2px)}}
-.tgkart{align-self:stretch;background:#f4fbff;border:1px solid #d6eefb;border-radius:18px;padding:16px;margin-top:8px;
-  text-align:center;animation:gel .3s ease-out}
-.tgkart p{margin:0 0 12px;color:#45505a;font-size:14.5px}
-.tg{display:block;background:#2aabee;color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:30px;font-size:16.5px}
+#tgbar{padding:10px 12px 4px;background:#fff;border-top:1px solid #f0ecf4;text-align:center;animation:gel .3s ease-out}
+#tgbar small{display:block;color:var(--gri);font-size:12.5px;margin-top:6px}
+#tgbar.kapandi{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.tg{display:block;background:#2aabee;color:#fff;text-decoration:none;font-weight:700;padding:13px;border-radius:30px;font-size:16.5px}
 .not{align-self:center;color:var(--gri);font-size:13px;text-align:center;padding:4px 10px}
 .not a{color:var(--mor)}
 #form{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #f0ecf4;background:#fff}
@@ -165,6 +165,8 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
     <div><b>Lila</b><small id="sDurum">çevrimiçi</small></div>
   </div>
   <div id="mesajlar"><div class="tarih">Bugün</div></div>
+  <div id="tgbar" class="gizli"><a class="tg" id="tglink" target="_blank" rel="noopener">Telegram'da devam et ✈️</a>
+    <small>Lila orada da seni hatırlayacak 💜</small></div>
   <form id="form" autocomplete="off">
     <input id="kutu" placeholder="Mesaj yaz…" maxlength="400" enterkeyhint="send">
     <button id="gonder" aria-label="Gönder">➤</button>
@@ -260,7 +262,7 @@ async function eslestir() {
 
 function cevrimdisi(link) {
   balon("Selam 👋 şu an buradan yazamıyorum 🙈 Telegram'dan yazarsan sana orada dönerim.", "l");
-  telegram(link, "Lila'ya Telegram'dan yaz ✈️");
+  telegram(link, "Lila'ya Telegram'dan yaz ✈️", true);
   bitti = true;
 }
 
@@ -283,12 +285,11 @@ function yaziyor(acik) {
   } else if (!acik && var_) var_.remove();
 }
 
-function telegram(link, yazi) {
-  if ($("#tgkart")) return;
-  const d = document.createElement("div"); d.className = "tgkart"; d.id = "tgkart";
-  d.innerHTML = '<p>Sohbetimizi Telegram\'da sürdürelim. Lila orada da seni hatırlayacak 💜</p><a class="tg" target="_blank" rel="noopener"></a>';
-  d.querySelector("a").href = link; d.querySelector("a").textContent = yazi || "Telegram'da devam et ✈️";
-  $("#mesajlar").appendChild(d); $("#form").classList.add("gizli");
+function telegram(link, yazi, kapat) {
+  $("#tglink").href = link;
+  if (yazi) $("#tglink").textContent = yazi;
+  $("#tgbar").classList.remove("gizli");
+  if (kapat) { $("#form").classList.add("gizli"); $("#tgbar").classList.add("kapandi"); }
   setTimeout(asagi, 50);
 }
 
@@ -305,8 +306,9 @@ function isle(j, ilk) {
     d.innerHTML = 'Lila biraz geç kaldı 🙈 <a target="_blank" rel="noopener">Telegram\'dan da yazabilirsin</a>';
     d.querySelector("a").href = j.link; $("#mesajlar").appendChild(d); asagi();
   }
-  if (j.telegram) { bitti = true; setTimeout(() => telegram(j.telegram), yeni && !ilk ? 900 : 0); }
-  else if (j.kapali) { bitti = true; telegram(j.link); }
+  if (j.kapali) bitti = true;
+  if (j.telegram) setTimeout(() => telegram(j.telegram, null, j.kapali), yeni && !ilk ? 900 : 0);
+  else if (j.kapali) telegram(j.link, null, true);
 }
 
 async function yokla() {
@@ -325,7 +327,7 @@ $("#form").onsubmit = async ev => {
   try {
     const r = await api("/api/sohbet", {oturum, metin});
     if (r.id) gosterilen.add(r.id);
-    if (r.kapali) { bitti = true; telegram(durum.link); return; }
+    if (r.kapali) { bitti = true; telegram($("#tglink").href.startsWith("http") ? $("#tglink").href : durum.link, null, true); return; }
   } catch (e) {}
   yaziyor(true); yokla();
 };
