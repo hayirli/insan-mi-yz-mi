@@ -2,7 +2,7 @@
 """Lila web sohbeti.
 
 Telefonda Lila'nın profil kartı görünür. Kişi beğenince sohbet açılır.
-Birkaç mesaj sonra Lila "Telegram'a gelsene" der; Telegram'da sohbeti hatırlar.
+Sohbet ısınınca Lila kendisi "Telegram'dan devam edelim" der; Telegram'da sohbeti hatırlar.
 
 Lila'nın cevapları Mac'teki bottan gelir: bot bu siteye kendisi bağlanır (/kopru),
 Mac'te port açmaya gerek yoktur. Mac kapalıysa site doğrudan Telegram linkini gösterir.
@@ -31,7 +31,8 @@ LILA_LINK = os.environ.get("LILA_LINK", "https://t.me/Lila_Subot?start=oyun")
 TG_BOT = LILA_LINK.split("?")[0]
 STATIK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
-SOHBET_SINIRI = 12          # sitede kişinin en fazla mesajı (Lila daha önce Telegram'a çağırır)
+SOHBET_SINIRI = 40          # sitede kişinin en fazla mesajı (Lila daha önce Telegram'ı önerir)
+DAVET_SONRASI = 4           # Lila Telegram'ı önerdikten sonra sitede en fazla bu kadar mesaj daha
 SOHBET_AYNI_ANDA = 20       # cevap bekleyen sohbet bu kadarsa yeni sohbet açılmaz
 KOPRU_CANLI_SN = 45         # Mac bu kadar saniyedir bağlanmadıysa "Lila burada değil"
 ALINDI_SN = 90              # Mac bir işi aldı ama bu sürede cevaplamadıysa tekrar verilir
@@ -45,7 +46,7 @@ ACILIS = ["selam 👋 ben Lila. sağa kaydırmışsın bakıyorum 😄 nasılsı
 SEMA = """
 CREATE TABLE IF NOT EXISTS sohbetler(
   oturum TEXT PRIMARY KEY, baslangic TEXT, alindi REAL DEFAULT 0, cevaplanan INTEGER DEFAULT 0,
-  telegram TEXT, kapali INTEGER DEFAULT 0);
+  telegram TEXT, kapali INTEGER DEFAULT 0, davet_n INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sohbet(
   id INTEGER PRIMARY KEY AUTOINCREMENT, oturum TEXT, rol TEXT, metin TEXT, zaman TEXT, t REAL);
 CREATE INDEX IF NOT EXISTS sohbet_o ON sohbet(oturum, id);
@@ -65,6 +66,8 @@ class Veri:
         with self.kilit:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.executescript(SEMA)
+            if "davet_n" not in [r[1] for r in self.db.execute("PRAGMA table_info(sohbetler)")]:
+                self.db.execute("ALTER TABLE sohbetler ADD COLUMN davet_n INTEGER DEFAULT 0")
 
     def yap(self, sql, *p):
         with self.kilit:
@@ -150,7 +153,7 @@ def kopru_isleri():
     simdi_t = time.time()
     isler = []
     with KILIT:
-        for x in V.hepsi("SELECT s.oturum, s.alindi, s.cevaplanan, MAX(m.id) son, MAX(m.t) t FROM sohbetler s "
+        for x in V.hepsi("SELECT s.oturum, s.alindi, s.cevaplanan, s.telegram, MAX(m.id) son, MAX(m.t) t FROM sohbetler s "
                          "JOIN sohbet m ON m.oturum=s.oturum AND m.rol='user' WHERE s.kapali=0 "
                          "GROUP BY s.oturum HAVING MAX(m.id) > s.cevaplanan"):
             if x["alindi"] and simdi_t - x["alindi"] < ALINDI_SN:
@@ -161,7 +164,8 @@ def kopru_isleri():
             gecmis = V.hepsi("SELECT rol, metin, zaman, t FROM sohbet WHERE oturum=? AND id<=? ORDER BY id",
                              x["oturum"], x["son"])
             isler.append({"oturum": x["oturum"], "son_id": x["son"], "gecmis": [dict(g) for g in gecmis],
-                          "kullanici_mesaji": sum(1 for g in gecmis if g["rol"] == "user")})
+                          "kullanici_mesaji": sum(1 for g in gecmis if g["rol"] == "user"),
+                          "telegram": x["telegram"]})
     return isler
 
 
@@ -189,9 +193,14 @@ def kopru_cevap(veri):
                   oturum, "assistant", m, simdi(), time.time())
     tg = veri.get("telegram")
     tg = tg if tg and re.fullmatch(r"[A-Za-z0-9_-]{1,60}", str(tg)) else None
-    V.yap("UPDATE sohbetler SET cevaplanan=MAX(cevaplanan, ?), alindi=0, telegram=COALESCE(?, telegram), "
-          "kapali=CASE WHEN ? IS NOT NULL THEN 1 ELSE kapali END WHERE oturum=?",
-          int(veri.get("son_id") or 0), tg, tg, oturum)
+    n = V.bir("SELECT COUNT(*) n FROM sohbet WHERE oturum=? AND rol='user'", oturum)["n"]
+    V.yap("UPDATE sohbetler SET cevaplanan=MAX(cevaplanan, ?), alindi=0 WHERE oturum=?",
+          int(veri.get("son_id") or 0), oturum)
+    if tg:                                   # Lila Telegram'ı önerdi; sohbet biraz daha açık kalır
+        V.yap("UPDATE sohbetler SET telegram=?, davet_n=? WHERE oturum=? AND telegram IS NULL", tg, n, oturum)
+    s = V.bir("SELECT telegram, davet_n FROM sohbetler WHERE oturum=?", oturum)
+    if s["telegram"] and n - s["davet_n"] >= DAVET_SONRASI:
+        V.yap("UPDATE sohbetler SET kapali=1 WHERE oturum=?", oturum)
     return {"tamam": True}
 
 
