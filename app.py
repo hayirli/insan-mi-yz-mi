@@ -37,16 +37,18 @@ SOHBET_AYNI_ANDA = 20       # cevap bekleyen sohbet bu kadarsa yeni sohbet açı
 KOPRU_CANLI_SN = 45         # Mac bu kadar saniyedir bağlanmadıysa "Lila burada değil"
 ALINDI_SN = 90              # Mac bir işi aldı ama bu sürede cevaplamadıysa tekrar verilir
 BIRLESTIR_SN = float(os.environ.get("BIRLESTIR_SN", "2"))   # art arda mesajları bekleme
+DURTME_SN = float(os.environ.get("DURTME_SN", "100"))        # kişi bu kadar saniye yazmazsa Lila bir kez kendisi yazar
 TR = timezone(timedelta(hours=3))
 
-ACILIS = ["selam 👋 ben Lila. sağa kaydırmışsın bakıyorum 😄 nasılsın?",
-          "selaam 😊 eşleştik! naber, günün nasıl geçiyo?",
-          "hey 👋 ben Lila. profilime bakmışsın 🙈 sen neler yapıyosun?"]
+ACILIS = ["selam 👋 sağa kaydırmışsın bakıyorum 😄 ben Lila, senin adın ne?",
+          "selaam 😊 eşleştik! ben Lila, sen?",
+          "hey 👋 ben Lila. sana nasıl hitap edeyim?"]
 
 SEMA = """
 CREATE TABLE IF NOT EXISTS sohbetler(
   oturum TEXT PRIMARY KEY, baslangic TEXT, alindi REAL DEFAULT 0, cevaplanan INTEGER DEFAULT 0,
-  telegram TEXT, kapali INTEGER DEFAULT 0, davet_n INTEGER DEFAULT 0);
+  telegram TEXT, kapali INTEGER DEFAULT 0, davet_n INTEGER DEFAULT 0, son_bakis REAL DEFAULT 0,
+  durtme INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sohbet(
   id INTEGER PRIMARY KEY AUTOINCREMENT, oturum TEXT, rol TEXT, metin TEXT, zaman TEXT, t REAL);
 CREATE INDEX IF NOT EXISTS sohbet_o ON sohbet(oturum, id);
@@ -66,8 +68,11 @@ class Veri:
         with self.kilit:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.executescript(SEMA)
-            if "davet_n" not in [r[1] for r in self.db.execute("PRAGMA table_info(sohbetler)")]:
-                self.db.execute("ALTER TABLE sohbetler ADD COLUMN davet_n INTEGER DEFAULT 0")
+            var = [r[1] for r in self.db.execute("PRAGMA table_info(sohbetler)")]
+            for sutun, tur in (("davet_n", "INTEGER DEFAULT 0"), ("son_bakis", "REAL DEFAULT 0"),
+                               ("durtme", "INTEGER DEFAULT 0")):
+                if sutun not in var:
+                    self.db.execute("ALTER TABLE sohbetler ADD COLUMN %s %s" % (sutun, tur))
 
     def yap(self, sql, *p):
         with self.kilit:
@@ -166,6 +171,19 @@ def kopru_isleri():
             isler.append({"oturum": x["oturum"], "son_id": x["son"], "gecmis": [dict(g) for g in gecmis],
                           "kullanici_mesaji": sum(1 for g in gecmis if g["rol"] == "user"),
                           "telegram": x["telegram"]})
+        # Kişi sayfada ama bir süredir yazmıyor: Lila bir kez kendisi yazsın
+        for x in V.hepsi(
+                "SELECT s.oturum, s.cevaplanan FROM sohbetler s WHERE s.kapali=0 AND s.durtme=0 AND s.telegram IS NULL "
+                "AND s.son_bakis > ? AND (s.alindi=0 OR s.alindi < ?) "
+                "AND EXISTS(SELECT 1 FROM sohbet m WHERE m.oturum=s.oturum AND m.rol='user') "
+                "AND (SELECT rol FROM sohbet m WHERE m.oturum=s.oturum ORDER BY id DESC LIMIT 1)='assistant' "
+                "AND (SELECT MAX(t) FROM sohbet m WHERE m.oturum=s.oturum) < ?",
+                simdi_t - 15, simdi_t - ALINDI_SN, simdi_t - DURTME_SN):
+            V.yap("UPDATE sohbetler SET alindi=?, durtme=1 WHERE oturum=?", simdi_t, x["oturum"])
+            gecmis = V.hepsi("SELECT rol, metin, zaman, t FROM sohbet WHERE oturum=? ORDER BY id", x["oturum"])
+            isler.append({"oturum": x["oturum"], "son_id": x["cevaplanan"], "gecmis": [dict(g) for g in gecmis],
+                          "kullanici_mesaji": sum(1 for g in gecmis if g["rol"] == "user"),
+                          "telegram": None, "tur": "durtme"})
     return isler
 
 
@@ -299,6 +317,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/api/durum":
             return self.json(durum())
         if u.path == "/api/sohbet":
+            V.yap("UPDATE sohbetler SET son_bakis=? WHERE oturum=?", time.time(), q.get("oturum"))
             r = sohbet_ozet(q.get("oturum"), int(q.get("son") or 0))
             return self.json(r) if r else self.json({"hata": "geçersiz"}, 400)
         if u.path == "/kopru/bekleyen":
